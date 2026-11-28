@@ -56,8 +56,8 @@ echte MediaBox in Labelgröße; Text und Data-Matrix-Code bleiben vektoriell.
 
 ## Projektstruktur
 
-Die App liegt im Wurzelverzeichnis, damit GitHub Pages sie direkt unter der
-eigenen Domain ausliefert.
+Die App liegt im Wurzelverzeichnis und wird von dort direkt unter der eigenen
+Domain ausgeliefert.
 
 ```
 .
@@ -72,7 +72,8 @@ eigenen Domain ausliefert.
 ├── service-worker.js   # Offline-Cache, automatische Updates
 ├── test/               # Node-Tests (layout.test.js) und Skript für echte Dateien
 ├── desktop/            # LabelCrop Desktop: Java + PDFBox, Direktdruck ohne Dialog (eigene README)
-└── CNAME               # eigene Domain für GitHub Pages
+├── wrangler.jsonc      # Cloudflare: Worker nur mit Dateien, eigene Domain
+└── .assetsignore       # was nicht ausgeliefert wird (Tests, Desktop-Variante, README)
 ```
 
 ## Lokal starten
@@ -111,10 +112,12 @@ weiterer Code nötig.
 
 ## Deployment
 
-Repository `tourelleworks/labelcrop`, GitHub Pages mit „Deploy from a branch“
-(Branch `master`, Ordner `/ (root)`). `CNAME` bindet `labelcrop.tourelleworks.de`;
-dafür bei Cloudflare einen CNAME-Eintrag `labelcrop` auf `tourelleworks.github.io`
-anlegen (das Ziel ist immer `<github-konto>.github.io`, nicht der Repo-Name).
+Seit 2026-11-28 ein **Cloudflare-Worker nur mit Dateien** (`wrangler.jsonc`) unter
+`labelcrop.tourelleworks.de`; vorher GitHub Pages. Grund: Das Anmelde-Cookie des
+TourelleWorks-Kontos gilt für alle `*.tourelleworks.de` und landete bei GitHub.
+
+Ausrollen: `npx wrangler deploy` im Repo-Ordner. `.assetsignore` hält `test/` (lokal mit
+echten Beispiel-PDFs!), `desktop/`, README und Konfiguration aus der Auslieferung heraus.
 
 Bei jedem Release hochzählen:
 

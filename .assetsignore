@@ -1,0 +1,16 @@
+# Dateien, die nicht als Teil der App ausgeliefert werden (Syntax wie .gitignore).
+# test/ enthält lokal Beispiel-PDFs mit echten Adressen: auf keinen Fall ausliefern.
+.git
+.git/
+.gitignore
+.assetsignore
+.idea/
+wrangler.jsonc
+.wrangler/
+CNAME
+README.md
+test/
+desktop/
+node_modules/
+notizen/
+CLAUDE.md
