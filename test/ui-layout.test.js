@@ -115,18 +115,15 @@ test("Notch: viewport-fit und Abstände", function () {
   assert.match(css, /\.results-bar \{\n  bottom: calc\(0\.5rem \+ env\(safe-area-inset-bottom\)\);/);
 });
 
-test("PC ab 64rem: Ablage links, Einstellungen rechts, Liste breit darunter", function () {
-  const desk = block("@media (min-width: 64rem) {");
-  assert.match(desk.body, /--max-width: 80rem;/);
-  assert.match(desk.body, /"drop settings"/);
-  // Meldungen direkt unter der Ablage, nicht erst unter langen Einstellungen.
-  assert.match(desk.body, /"message settings"/);
-  // Leere Zeilen (Einführung, Meldung) dürfen keinen Platz bekommen.
-  assert.match(desk.body, /align-content: start;/);
-  assert.match(desk.body, /row-gap: 0;/);
-  assert.match(desk.body, /"results results"/);
-  assert.match(desk.body, /\.dropzone \{ grid-area: drop; \}/);
-  assert.match(desk.body, /\.settings \{ grid-area: settings; \}/);
+test("PC: Anordnung wie vor 0.12 (eine Spalte), Ablagefläche groß", function () {
+  // Gewünscht: keine zwei Spalten am PC, die Seite bleibt 64rem breit.
+  assert.ok(!css.includes("@media (min-width: 64rem)"));
+  assert.ok(!css.includes("grid-template-areas"));
+  assert.match(css, /--max-width: 64rem;/);
+  assert.match(css, /\.dropzone \{[^}]*min-height: 22rem;/);
+  // Auch eingerichtet bleibt die Fläche so groß (früher kleiner).
+  assert.ok(!/\nbody\.settings-done \.dropzone \{\n  min-height/.test(css));
+  assert.match(css, /min-height: 12rem;/);
 });
 
 test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
@@ -139,6 +136,6 @@ test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.0";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v13";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.1";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v14";/);
 });

@@ -175,21 +175,17 @@ body.settings-done .intro {
   display: none;
 }
 
-body.settings-done .dropzone {
-  min-height: 11rem;
-}
-
 /* ---------- Ablagefläche ---------- */
 
 /* Groß, weil Ablegen die Hauptaufgabe ist: Beim Ziehen aus dem Explorer soll man
-   die Fläche nicht suchen müssen. Flex zentriert den Inhalt in der festen Höhe. */
+   die Fläche nicht suchen müssen (0.12.1 noch einmal größer). Flex zentriert den Inhalt in der festen Höhe. */
 .dropzone {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 15rem;
+  gap: 0.75rem;
+  min-height: 22rem;
   border: 3px dashed var(--line);
   text-align: center;
   padding: 2rem 1.25rem;
@@ -198,6 +194,8 @@ body.settings-done .dropzone {
 }
 
 .dropzone-icon {
+  width: 64px;
+  height: 64px;
   color: var(--text-muted);
 }
 
@@ -214,7 +212,7 @@ body.dragging .dropzone {
 
 .dropzone strong {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.4rem;
   color: var(--night);
 }
 
@@ -222,14 +220,14 @@ body.dragging .dropzone {
 @media (max-width: 40rem) {
   .dropzone,
   body.settings-done .dropzone {
-    min-height: 9rem;
+    min-height: 12rem;
     padding: 1.25rem 1rem;
     gap: 0.35rem;
   }
 
   .dropzone-icon {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 
   .dropzone strong {
@@ -903,53 +901,6 @@ body.dragging .dropzone {
 
 .results-bar {
   bottom: calc(0.5rem + env(safe-area-inset-bottom));
-}
-
-/* ---------- PC ab 64rem (0.12) ----------
-   Ablage links, Einstellungen rechts, darunter breit die Label-Liste. Feste Bereiche statt der
-   Reihenfolge im HTML: Eingerichtet rückt die Einstellung am Handy nach oben (order: -1),
-   am PC bleibt sie rechts neben der Ablage. Abstände über margin statt gap, weil leere
-   Bereiche (Einführung ausgeblendet, keine Meldung) sonst je einen leeren Abstand hinterließen. */
-@media (min-width: 64rem) {
-  :root {
-    --max-width: 80rem;
-  }
-  .content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "intro intro"
-      "drop settings"
-      "message settings"
-      "results results"
-      "hints hints";
-    align-items: start;
-    /* main ist mindestens fensterhoch: ohne start verteilte das Raster den Rest auf leere Zeilen. */
-    align-content: start;
-    column-gap: 1.25rem;
-    row-gap: 0;
-  }
-  .content > * {
-    margin-bottom: 1.25rem;
-  }
-  .content > :last-child {
-    margin-bottom: 0;
-  }
-  /* Ohne Labels ist die Liste leer; sonst stünde ihr Abstand doppelt über der Hilfe. */
-  .results:not(:has(.result)) {
-    margin-bottom: 0;
-  }
-  /* Fließtext bleibt lesbar schmal, auch wenn die Karte breit ist. */
-  .intro p,
-  .hints ul {
-    max-width: 70ch;
-  }
-  .intro { grid-area: intro; }
-  .dropzone { grid-area: drop; }
-  .settings { grid-area: settings; }
-  .message { grid-area: message; }
-  .results { grid-area: results; }
-  .hints { grid-area: hints; }
 }
 
 /* ---------- Fingerbedienung (0.12, muss am Ende stehen) ----------
