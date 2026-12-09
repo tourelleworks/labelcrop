@@ -136,6 +136,11 @@ test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.1";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v14";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.2";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v15";/);
+});
+
+test("Einstellungen-Karte hat oben eine sichtbare Überschrift", function () {
+  assert.match(source("index.html"), /<section class="card settings" aria-labelledby="settings-title">\s*<div class="settings-line">\s*<h2 id="settings-title" class="settings-title">.*Einstellungen<\/h2>/);
+  assert.match(css, /\.settings-title \{/);
 });
