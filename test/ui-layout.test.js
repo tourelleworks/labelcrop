@@ -136,8 +136,10 @@ test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.2";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v15";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.3";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v16";/);
+  // Gewünscht: kein Datenschutz-Satz mehr in der Fußzeile.
+  assert.ok(!source("index.html").includes("bleiben auf diesem Gerät"));
 });
 
 test("Einstellungen-Karte hat oben eine sichtbare Überschrift", function () {
