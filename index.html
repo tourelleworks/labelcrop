@@ -2,8 +2,9 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <!-- viewport: ohne diese Zeile zoomen Handys die Seite auf Desktop-Breite heraus. -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- viewport: ohne diese Zeile zoomen Handys die Seite auf Desktop-Breite heraus.
+       viewport-fit=cover: bis unter Notch und Home-Leiste, die Abstände dafür setzt style.css. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LabelCrop</title>
   <meta name="description" content="Schneidet Versandetiketten aus A4-PDFs aus – druckfertig, lokal im Browser, ohne Upload.">
   <meta name="theme-color" content="#0f1b33">
@@ -221,16 +222,20 @@
       <div class="crop-layout">
         <div class="crop-stage" id="crop-stage">
           <canvas id="crop-canvas"></canvas>
-          <!-- Acht Griffe wie in Bildprogrammen: vier Ecken, vier Kanten. -->
+          <!-- Abdunkeln außerhalb des Rahmens in eigener, beschnittener Ebene: So darf die Bühne
+               selbst Griffe am Seitenrand ganz zeigen und ganz greifbar lassen. -->
+          <div class="crop-shade" aria-hidden="true"><div class="crop-hole" id="crop-hole"></div></div>
+          <!-- Acht Griffe wie in Bildprogrammen: vier Ecken, vier Kanten. Die Ecken stehen zuletzt und
+               liegen damit obenauf: Überlappen sich die Treffflächen, gewinnt die Ecke (zieht in beide Richtungen). -->
           <div class="crop-rect" id="crop-rect">
-            <div class="crop-handle" data-handle="nw"></div>
             <div class="crop-handle" data-handle="n"></div>
-            <div class="crop-handle" data-handle="ne"></div>
             <div class="crop-handle" data-handle="e"></div>
-            <div class="crop-handle" data-handle="se"></div>
             <div class="crop-handle" data-handle="s"></div>
-            <div class="crop-handle" data-handle="sw"></div>
             <div class="crop-handle" data-handle="w"></div>
+            <div class="crop-handle" data-handle="nw"></div>
+            <div class="crop-handle" data-handle="ne"></div>
+            <div class="crop-handle" data-handle="se"></div>
+            <div class="crop-handle" data-handle="sw"></div>
           </div>
         </div>
         <div class="crop-side">

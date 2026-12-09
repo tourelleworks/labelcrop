@@ -70,7 +70,7 @@ Domain ausgeliefert.
 ├── icons/              # App-Icons, Favicon
 ├── manifest.json       # PWA-Manifest inkl. file_handlers für PDFs
 ├── service-worker.js   # Offline-Cache, automatische Updates
-├── test/               # Node-Tests (layout.test.js) und Skript für echte Dateien
+├── test/               # Node-Tests (*.test.js) und Skript für echte Dateien
 ├── desktop/            # LabelCrop Desktop: Java + PDFBox, Direktdruck ohne Dialog (eigene README)
 ├── wrangler.jsonc      # Cloudflare: Worker nur mit Dateien, eigene Domain
 └── .assetsignore       # was nicht ausgeliefert wird (Tests, Desktop-Variante, README)
@@ -92,7 +92,7 @@ Dann http://localhost:8000 öffnen.
 Ohne Abhängigkeiten, nur Node (≥ 20):
 
 ```
-node --test test/layout.test.js test/profiles.test.js
+node --test test/*.test.js
 node test/crop-sample.js "test/samples/<label>.pdf" out.pdf brother-62-endless
 ```
 

@@ -7,7 +7,7 @@
 // hochgeladen, denn Versandetiketten enthalten Adressen.
 // ============================================================
 
-const APP_VERSION = "0.11.1";   // bei jedem Release hochzählen (CACHE_VERSION im Service Worker ebenso)
+const APP_VERSION = "0.12.0";   // bei jedem Release hochzählen (CACHE_VERSION im Service Worker ebenso)
 
 // pdf.js zeichnet nur die Vorschau; das Zuschneiden macht pdf-lib in cropper.js.
 // Der Worker parst im Hintergrund, damit die Oberfläche flüssig bleibt.
@@ -26,8 +26,7 @@ const PRINT_FRAME_LIFETIME_MS = 120000;      // so lange bleibt der unsichtbare 
 const PRINT_DPI = 600;                        // Rasterauflösung für den Druck (Etikettendrucker haben 203–300 dpi)
 const PRINT_MAX_PX = 4200;                    // Obergrenze je Seite, damit große Formate nicht zu viel Speicher brauchen
 const CROP_MIN_MM = 5;                        // kleinster Ausschnitt im Editor
-const CROP_STAGE_MAX_PX = 520;                // Breite der Seitenansicht im Editor (CSS-Pixel)
-const CROP_SIDE_MIN_PX = 260;                 // ab dieser Restbreite steht die Ergebnis-Spalte neben der Seite
+const CROP_SMALL_RECT_PX = 72;                // darunter (Breite oder Höhe) zeigt der Rahmen nur die Eckgriffe
 const CROP_HIRES_PX_PER_MM = 6;               // Seite einmal fein rendern; Editor und Live-Ergebnis zeichnen daraus
 const CROP_HIRES_MAX_PX = 4000;               // Obergrenze der feinen Seite (Speicher)
 const CROP_PREVIEW_MAX_PX = 300;              // Kantenlänge des Live-Ergebnisses im Editor (CSS-Pixel)
@@ -96,6 +95,7 @@ const dom = {
   cropStage: byId("crop-stage"),
   cropCanvas: byId("crop-canvas"),
   cropRect: byId("crop-rect"),
+  cropHole: byId("crop-hole"),
   cropPreview: byId("crop-preview-canvas"),
   cropX: byId("crop-x"),
   cropY: byId("crop-y"),
@@ -595,25 +595,28 @@ async function openCropEditor(entry) {
   const media = entry.mediaBox;
   cropEdit.pageWidthMm = LabelCrop.ptToMm(media.width);
   cropEdit.pageHeightMm = LabelCrop.ptToMm(media.height);
-  // Bühne so breit wie möglich, aber die Ergebnis-Spalte soll auf breiten
-  // Bildschirmen daneben passen; auf schmalen rutscht sie darunter.
-  const available = Math.max(240, window.innerWidth - 80);
-  let stageWidth = Math.min(CROP_STAGE_MAX_PX, available);
-  if (available - stageWidth < CROP_SIDE_MIN_PX && available > CROP_SIDE_MIN_PX * 2) {
-    stageWidth = Math.min(CROP_STAGE_MAX_PX, available - CROP_SIDE_MIN_PX);
-  }
-  cropEdit.pxPerMm = stageWidth / cropEdit.pageWidthMm;
-  const stageHeight = cropEdit.pageHeightMm * cropEdit.pxPerMm;
-  dom.cropStage.style.width = Math.round(stageWidth) + "px";
-  dom.cropStage.style.height = Math.round(stageHeight) + "px";
-  prepareCanvas(dom.cropCanvas, stageWidth, stageHeight);
-  dom.cropCanvas.style.height = Math.round(stageHeight) + "px";
+  cropEdit.rect = null;
+  layoutCropStage();
   prepareCanvas(dom.cropPreview, 1, 1);
   dom.cropName.value = "";
   dom.cropTitle.textContent = "Ausschnitt festlegen – " + entry.name;
   setCropRect(currentRectMm(entry));
   dom.cropEditor.showModal();
   await renderCropPage(entry);
+}
+
+// Bühne an das Fenster anpassen: beim Öffnen und wenn sich das Fenster ändert (Handy drehen,
+// Fenster größer ziehen). Die Größe rechnet cropper.js; hier werden Bühne, Bild und Rahmen nachgezogen.
+function layoutCropStage() {
+  const stageWidth = LabelCrop.editorStageWidth(window.innerWidth, window.innerHeight, cropEdit.pageWidthMm, cropEdit.pageHeightMm);
+  cropEdit.pxPerMm = stageWidth / cropEdit.pageWidthMm;
+  const stageHeight = cropEdit.pageHeightMm * cropEdit.pxPerMm;
+  dom.cropStage.style.width = Math.round(stageWidth) + "px";
+  dom.cropStage.style.height = Math.round(stageHeight) + "px";
+  prepareCanvas(dom.cropCanvas, stageWidth, stageHeight);
+  dom.cropCanvas.style.height = Math.round(stageHeight) + "px";
+  drawCropStage();
+  if (cropEdit.rect !== null) { setCropRect(cropEdit.rect); }
 }
 
 // Die Seite einmal fein rendern (pdf.js), dann Bühne und Live-Ergebnis nur noch
@@ -707,6 +710,13 @@ function setCropRect(rect) {
   dom.cropRect.style.top = (y * k) + "px";
   dom.cropRect.style.width = (width * k) + "px";
   dom.cropRect.style.height = (height * k) + "px";
+  dom.cropHole.style.left = dom.cropRect.style.left;
+  dom.cropHole.style.top = dom.cropRect.style.top;
+  dom.cropHole.style.width = dom.cropRect.style.width;
+  dom.cropHole.style.height = dom.cropRect.style.height;
+  // Kleiner Rahmen: Die Treffflächen der Griffe deckten ihn ganz zu, er ließe sich nicht mehr
+  // verschieben. Dann nur die Ecken, mit knapperer Trefffläche (style.css, .crop-rect.small).
+  dom.cropRect.classList.toggle("small", Math.min(width, height) * k < CROP_SMALL_RECT_PX);
   setFieldUnlessFocused(dom.cropX, x.toFixed(1));
   setFieldUnlessFocused(dom.cropY, y.toFixed(1));
   setFieldUnlessFocused(dom.cropW, width.toFixed(1));
@@ -1619,6 +1629,18 @@ function bindEvents() {
   });
 
   // Ausschnitt-Editor
+  // Offener Editor rechnet bei jeder Größenänderung neu, sonst passte die Seite nach dem Drehen nicht mehr.
+  // Nicht während ein Feld im Editor den Fokus hat: Dann ist es die Bildschirmtastatur, die das Fenster
+  // verkleinert, und die Seite spränge beim Tippen der Millimeter klein und wieder groß.
+  window.addEventListener("resize", function () {
+    if (!dom.cropEditor.open || cropEdit.entry === null) { return; }
+    const focused = document.activeElement;
+    if (focused !== null && dom.cropEditor.contains(focused) && (focused.tagName === "INPUT" || focused.tagName === "SELECT")) { return; }
+    // Gleiche Breite (z. B. Adressleiste am Handy ein- und ausgeblendet): nichts neu zeichnen.
+    const next = LabelCrop.editorStageWidth(window.innerWidth, window.innerHeight, cropEdit.pageWidthMm, cropEdit.pageHeightMm);
+    if (dom.cropStage.style.width === next + "px") { return; }
+    layoutCropStage();
+  });
   dom.cropStage.addEventListener("pointerdown", onCropPointerDown);
   dom.cropStage.addEventListener("pointermove", onCropPointerMove);
   dom.cropStage.addEventListener("pointerup", onCropPointerUp);

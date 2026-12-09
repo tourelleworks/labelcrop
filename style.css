@@ -445,8 +445,9 @@ body.dragging .dropzone {
   border: none;
   border-radius: 0.6rem;
   padding: 0;
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100vh - 2rem);
+  /* Abstand auch zu Notch und Home-Leiste (viewport-fit=cover), vor allem am Handy quer. */
+  max-width: calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   box-shadow: 0 12px 40px rgba(15, 27, 51, 0.25);
   color: var(--text);
 }
@@ -520,7 +521,6 @@ body.dragging .dropzone {
 .crop-stage {
   position: relative;
   align-self: center;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0.3rem;
   background: var(--surface);
@@ -533,37 +533,70 @@ body.dragging .dropzone {
   display: block;
 }
 
-/* Außerhalb des Rahmens abdunkeln: ein riesiger Schatten, vom Bühnenrand abgeschnitten. */
+/* Außerhalb des Rahmens abdunkeln: ein riesiger Schatten um ein Loch in Rahmengröße, von der
+   eigenen Ebene auf die Seite beschnitten. Die Bühne selbst schneidet nichts ab, damit Griffe
+   am Seitenrand ganz sichtbar und ganz greifbar bleiben. */
+.crop-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.crop-hole {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgba(15, 27, 51, 0.45);
+}
+
 .crop-rect {
   position: absolute;
   box-sizing: border-box;
   border: 2px dashed var(--night);
-  box-shadow: 0 0 0 9999px rgba(15, 27, 51, 0.45);
   cursor: move;
 }
 
+/* Griffe sichtbar 24 px, gegriffen werden sie auf 44 px (unsichtbare Fläche drumherum):
+   so trifft auch der Finger, ohne dass große Klötze die Seite verdecken. Mitte auf der Rahmenkante. */
 .crop-handle {
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 24px;
+  height: 24px;
   background: var(--moon);
   border: 2px solid var(--night);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
-.crop-handle[data-handle="nw"] { left: -8px; top: -8px; cursor: nwse-resize; }
-.crop-handle[data-handle="ne"] { right: -8px; top: -8px; cursor: nesw-resize; }
-.crop-handle[data-handle="sw"] { left: -8px; bottom: -8px; cursor: nesw-resize; }
-.crop-handle[data-handle="se"] { right: -8px; bottom: -8px; cursor: nwse-resize; }
+.crop-handle::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.crop-handle[data-handle="nw"] { left: -13px; top: -13px; cursor: nwse-resize; }
+.crop-handle[data-handle="ne"] { right: -13px; top: -13px; cursor: nesw-resize; }
+.crop-handle[data-handle="sw"] { left: -13px; bottom: -13px; cursor: nesw-resize; }
+.crop-handle[data-handle="se"] { right: -13px; bottom: -13px; cursor: nwse-resize; }
 /* Kantengriffe in der Mitte jeder Seite. */
-.crop-handle[data-handle="n"] { left: 50%; top: -8px; margin-left: -7px; cursor: ns-resize; }
-.crop-handle[data-handle="s"] { left: 50%; bottom: -8px; margin-left: -7px; cursor: ns-resize; }
-.crop-handle[data-handle="e"] { right: -8px; top: 50%; margin-top: -7px; cursor: ew-resize; }
-.crop-handle[data-handle="w"] { left: -8px; top: 50%; margin-top: -7px; cursor: ew-resize; }
+.crop-handle[data-handle="n"] { left: 50%; top: -13px; margin-left: -12px; cursor: ns-resize; }
+.crop-handle[data-handle="s"] { left: 50%; bottom: -13px; margin-left: -12px; cursor: ns-resize; }
+.crop-handle[data-handle="e"] { right: -13px; top: 50%; margin-top: -12px; cursor: ew-resize; }
+.crop-handle[data-handle="w"] { left: -13px; top: 50%; margin-top: -12px; cursor: ew-resize; }
+/* Kleiner Rahmen (setzt app.js): nur die Ecken, mit knapperer Trefffläche, damit die Mitte zum Verschieben frei bleibt. */
+.crop-rect.small .crop-handle[data-handle="n"],
+.crop-rect.small .crop-handle[data-handle="e"],
+.crop-rect.small .crop-handle[data-handle="s"],
+.crop-rect.small .crop-handle[data-handle="w"] {
+  display: none;
+}
+.crop-rect.small .crop-handle::after {
+  inset: -6px;
+}
 
 .crop-fields {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  /* minmax(0, …): Zahlenfelder haben eine eigene Mindestbreite, die sonst bei 320 px seitlich überstand. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.6rem 1rem;
 }
 
@@ -846,4 +879,118 @@ body.dragging .dropzone {
 
 .hints li + li {
   margin-top: 0.4rem;
+}
+
+/* ---------- Notch und Home-Leiste (0.12) ----------
+   viewport-fit=cover lässt die Seite bis unter Notch und Home-Leiste reichen.
+   Kopfzeile, Inhalt, Fußzeile und die klebende Stapel-Leiste halten davon Abstand. */
+.site-header .inner {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.site-footer .inner {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.content {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+
+.results-bar {
+  bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- PC ab 64rem (0.12) ----------
+   Ablage links, Einstellungen rechts, darunter breit die Label-Liste. Feste Bereiche statt der
+   Reihenfolge im HTML: Eingerichtet rückt die Einstellung am Handy nach oben (order: -1),
+   am PC bleibt sie rechts neben der Ablage. Abstände über margin statt gap, weil leere
+   Bereiche (Einführung ausgeblendet, keine Meldung) sonst je einen leeren Abstand hinterließen. */
+@media (min-width: 64rem) {
+  :root {
+    --max-width: 80rem;
+  }
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "intro intro"
+      "drop settings"
+      "message settings"
+      "results results"
+      "hints hints";
+    align-items: start;
+    /* main ist mindestens fensterhoch: ohne start verteilte das Raster den Rest auf leere Zeilen. */
+    align-content: start;
+    column-gap: 1.25rem;
+    row-gap: 0;
+  }
+  .content > * {
+    margin-bottom: 1.25rem;
+  }
+  .content > :last-child {
+    margin-bottom: 0;
+  }
+  /* Ohne Labels ist die Liste leer; sonst stünde ihr Abstand doppelt über der Hilfe. */
+  .results:not(:has(.result)) {
+    margin-bottom: 0;
+  }
+  /* Fließtext bleibt lesbar schmal, auch wenn die Karte breit ist. */
+  .intro p,
+  .hints ul {
+    max-width: 70ch;
+  }
+  .intro { grid-area: intro; }
+  .dropzone { grid-area: drop; }
+  .settings { grid-area: settings; }
+  .message { grid-area: message; }
+  .results { grid-area: results; }
+  .hints { grid-area: hints; }
+}
+
+/* ---------- Fingerbedienung (0.12, muss am Ende stehen) ----------
+   Handy und Tablet: alles, was man antippt, mindestens 44 px hoch. Felder mit 16 px Schrift,
+   sonst zoomt iOS beim Antippen hinein. */
+@media (max-width: 63.99rem), (pointer: coarse) {
+  .btn,
+  .btn.link {
+    min-height: 44px;
+  }
+  .field select,
+  .field input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  /* Aufklapper: höher statt breiter, das Dreieck davor bleibt. */
+  .fine-tuning summary {
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+  }
+  /* In der Hilfe-Karte wächst nur die Zeile zum Antippen; die Karte selbst bleibt gleich hoch. */
+  .hints summary {
+    padding: 11px 0;
+    margin: -11px 0;
+  }
+  /* Der Text läuft am Handy über zwei, drei Zeilen: Das Kästchen bleibt bei der ersten Zeile. */
+  .field-check {
+    min-height: 44px;
+    padding-top: 10px;
+  }
+  .field-check input {
+    margin: 0;
+    width: 22px;
+    height: 22px;
+  }
+  .home-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-footer .twf-link {
+    min-height: 44px;
+  }
 }
