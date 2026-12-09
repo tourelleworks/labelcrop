@@ -132,12 +132,21 @@ test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
   assert.match(touch.body, /\.btn,\n  \.btn\.link \{\n    min-height: 44px;/);
   assert.match(touch.body, /\.field select,\n  \.field input \{\n    font-size: 16px;\n    min-height: 44px;/);
   assert.match(touch.body, /\.home-link \{[^}]*min-height: 44px;/);
-  assert.match(touch.body, /\.site-footer \.twf-link \{\n    min-height: 44px;/);
+  assert.match(touch.body, /\.site-header \.twf-link \{\n    min-height: 44px;/);
+});
+
+test("Fehler melden oben links neben der Website, unten nur die Version mittig", function () {
+  const html = source("index.html");
+  assert.match(html, /<div class="header-links">\s*<button type="button" class="twf-link" data-fehler-melden="1">Fehler melden<\/button>\s*<a class="home-link" href="https:\/\/tourelleworks\.de\/">/);
+  const footer = html.slice(html.indexOf('<footer class="site-footer">'), html.indexOf("</footer>"));
+  assert.ok(!footer.includes("data-fehler-melden"));
+  assert.match(footer, /id="pwa-status"/);
+  assert.match(css, /\.site-footer \.inner \{\n  justify-content: center;/);
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.3";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v16";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.4";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v17";/);
   // Gewünscht: kein Datenschutz-Satz mehr in der Fußzeile.
   assert.ok(!source("index.html").includes("bleiben auf diesem Gerät"));
 });

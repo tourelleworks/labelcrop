@@ -258,16 +258,23 @@ test("describeSelection nennt Auswahl und meldet ausgeschaltete Erkennung", () =
   assert.equal(auto.profile, "Automatisch erkennen");
   assert.equal(auto.target, "Brother 62 mm");
   assert.equal(auto.detectionOff, false);
+  // Für die Zeile über den Einstellungen: Name und Schildchen getrennt.
+  assert.equal(auto.profileName, "Wird automatisch erkannt");
+  assert.equal(auto.profileNote, "");
 
   const named = LabelCrop.describeSelection({ name: "DHL" }, brother);
   assert.equal(named.profile, "DHL, fest gewählt");
   assert.equal(named.detectionOff, true);
+  assert.equal(named.profileName, "DHL");
+  assert.equal(named.profileNote, "Erkennung aus");
 
   const area = { name: "Eigener Bereich …", custom: true, source: { x: 0, y: 0, width: 76.2, height: 40 } };
   const custom = LabelCrop.describeSelection(area, { name: "Eigene Größe …", custom: true, width: 100, height: 50 });
   assert.equal(custom.detectionOff, true);
   assert.match(custom.profile, /Eigener Bereich/);
   assert.match(custom.profile, /Erkennung aus/);
+  assert.match(custom.profileName, /^Eigener Bereich \(76,2 × 40 mm\)$/);
+  assert.equal(custom.profileNote, "Erkennung aus");
   assert.match(custom.target, /^Eigene Größe \(100/);
 
   const endless = LabelCrop.describeSelection(null, { name: "Eigene Größe …", custom: true, width: 62, height: null });

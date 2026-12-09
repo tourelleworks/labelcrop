@@ -7,7 +7,7 @@
 // hochgeladen, denn Versandetiketten enthalten Adressen.
 // ============================================================
 
-const APP_VERSION = "0.12.3";   // bei jedem Release hochzählen (CACHE_VERSION im Service Worker ebenso)
+const APP_VERSION = "0.12.4";   // bei jedem Release hochzählen (CACHE_VERSION im Service Worker ebenso)
 
 // pdf.js zeichnet nur die Vorschau; das Zuschneiden macht pdf-lib in cropper.js.
 // Der Worker parst im Hintergrund, damit die Oberfläche flüssig bleibt.
@@ -291,26 +291,36 @@ function updateProfileSummary() {
   renderSettingsLine(settings);
 }
 
-function appendSettingsLineValue(label, value, warn) {
-  if (label !== "") { dom.settingsLineText.appendChild(document.createTextNode(label + " ")); }
-  const strong = document.createElement("strong");
-  strong.textContent = value;   // textContent: eigene Namen sind Nutzereingaben, kein HTML
-  if (warn) { strong.className = "settings-line-warn"; }
-  dom.settingsLineText.appendChild(strong);
+// Ein Wert der Zeile: kleine Überschrift (dt) über dem Wert (dd), dazu bei Bedarf ein
+// Schildchen. textContent statt HTML: eigene Namen sind Nutzereingaben.
+function appendSettingsFact(label, value, note) {
+  const fact = document.createElement("div");
+  fact.className = "settings-fact";
+  const term = document.createElement("dt");
+  term.textContent = label;
+  const detail = document.createElement("dd");
+  detail.textContent = value;
+  if (note !== "") {
+    const badge = document.createElement("span");
+    badge.className = "settings-badge";
+    badge.textContent = note;
+    detail.appendChild(badge);
+  }
+  fact.appendChild(term);
+  fact.appendChild(detail);
+  dom.settingsLineText.appendChild(fact);
 }
 
-// Die Zeile über den Einstellungen. Bei offener Karte stehen die Werte schon in
-// den Feldern, dort reicht die Überschrift.
+// Die Zeile neben der Überschrift. Bei offener Karte stehen die Werte schon in den
+// Feldern, dann bleibt sie leer.
 function renderSettingsLine(settings) {
   dom.settingsLineText.textContent = "";
   if (!dom.settingsPanel.hidden) {
-    appendSettingsLineValue("", "Einstellungen", false);
     return;
   }
   const selection = LabelCrop.describeSelection(settings.profile, settings.target);
-  appendSettingsLineValue("Label-Typ:", selection.profile, selection.detectionOff);
-  dom.settingsLineText.appendChild(document.createTextNode(" · "));
-  appendSettingsLineValue("Format:", selection.target, false);
+  appendSettingsFact("Versandetikett", selection.profileName, selection.profileNote);
+  appendSettingsFact("Druckformat", selection.target, "");
 }
 
 function setSettingsOpen(open) {
