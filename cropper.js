@@ -364,14 +364,22 @@ const LabelCrop = (function () {
   // sehen muss: "Eigener Bereich" schneidet alle Dateien gleich zu.
   function describeSelection(profile, target) {
     let profileText = "Automatisch erkennen";
+    // Für die Zeile über den Einstellungen: Name und kurzer Hinweis getrennt, damit der
+    // Hinweis als eigenes Schildchen erscheinen kann.
+    let profileName = "Wird automatisch erkannt";
+    let profileNote = "";
     let detectionOff = false;
     if (profile !== null) {
       // Jede feste Auswahl schaltet die Erkennung für alle Dateien ab. Das bleibt
       // gespeichert und darf hinter der zugeklappten Karte nicht untergehen.
       detectionOff = true;
       profileText = profile.name + ", fest gewählt";
+      profileName = profile.name;
+      profileNote = "Erkennung aus";
       if (profile.custom) {
-        profileText = "Eigener Bereich (" + formatMm(profile.source.width) + " × " + formatMm(profile.source.height) + " mm), Erkennung aus";
+        profileName = "Eigener Bereich (" + formatMm(profile.source.width) + " × " + formatMm(profile.source.height) + " mm)";
+        profileText = profileName + ", Erkennung aus";
+        profileNote = "Erkennung aus";
       }
     }
     let targetText = target.name;
@@ -382,7 +390,7 @@ const LabelCrop = (function () {
         targetText = "Eigene Größe (" + formatMm(target.width) + " mm Endlos)";
       }
     }
-    return { profile: profileText, target: targetText, detectionOff: detectionOff };
+    return { profile: profileText, profileName: profileName, profileNote: profileNote, target: targetText, detectionOff: detectionOff };
   }
 
   async function testPrintPdf(target, options) {

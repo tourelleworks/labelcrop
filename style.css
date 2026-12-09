@@ -127,6 +127,29 @@ a {
   color: var(--moon);
 }
 
+/* Oben rechts: „Fehler melden“ links neben dem Link zur Website, im selben ruhigen Stil. */
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.site-header .twf-link {
+  color: var(--on-night-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.site-header .twf-link:hover,
+.site-header .twf-link:focus-visible {
+  color: var(--moon);
+}
+
+/* Unten steht nur noch die Version, mittig. */
+.site-footer .inner {
+  justify-content: center;
+}
+
 .site-footer {
   background: var(--night);
   color: var(--on-night-muted);
@@ -265,26 +288,57 @@ body.dragging .dropzone {
   font-size: 1.1rem;
 }
 
+/* Die gewählten Werte als zwei kleine Felder: Überschrift klein und grau, Wert darunter. */
 .settings-line-text {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
   flex: 1 1 14rem;
   min-width: 0;
-  font-size: 0.95rem;
+  margin: 0;
+}
+
+.settings-fact {
+  min-width: 0;
+}
+
+.settings-fact dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
-.settings-line-text strong {
-  color: var(--night);
+.settings-fact dd {
+  margin: 0.1rem 0 0;
   font-weight: 600;
+  color: var(--night);
 }
 
-/* Ein "Eigener Bereich" schaltet die Erkennung aus: Das muss auffallen,
+/* Eine feste Auswahl schaltet die Erkennung für alle Dateien aus: Das muss auffallen,
    sonst schneidet die App still alle Dateien falsch zu. */
-.settings-line-text strong.settings-line-warn {
-  color: var(--warn-text);
+.settings-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
   background: var(--warn-bg);
-  padding: 0 0.3rem;
-  border-radius: 0.25rem;
+  color: var(--warn-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: 0.1em;
+}
+
+/* Am breiten Bildschirm trennt ein feiner Strich die Überschrift von den Werten. */
+@media (min-width: 40rem) {
+  .settings-title {
+    padding-right: 1.25rem;
+    margin-right: 0.25rem;
+    border-right: 1px solid var(--line);
+    align-self: stretch;
+  }
 }
 
 .settings-panel {
@@ -951,7 +1005,7 @@ body.dragging .dropzone {
     align-items: center;
     min-height: 44px;
   }
-  .site-footer .twf-link {
+  .site-header .twf-link {
     min-height: 44px;
   }
 }
