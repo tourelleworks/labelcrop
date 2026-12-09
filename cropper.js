@@ -498,6 +498,31 @@ const LabelCrop = (function () {
     return String(Math.round(value * 10) / 10).replace(".", ",");
   }
 
+  // Breite der Seitenansicht im Ausschnitt-Editor (CSS-Pixel) aus Fenstergröße und Seitenformat.
+  // Die ganze Seite soll ohne Scrollen ins Fenster passen, darum zählt auch die Höhe:
+  // Ein hohes Fenster bekommt eine große Seite, ein flaches eine kleinere. Haben zwei Spalten
+  // Platz, stehen Ergebnis und Felder daneben und die Seite teilt sich die Breite mit ihnen.
+  // Unter 240 px wird es nie: Kleiner lässt sich der Rahmen nicht mehr greifen (der Dialog scrollt dann).
+  const EDITOR = {
+    stageMin: 240,     // kleinste Seitenbreite
+    stageMax: 1000,    // größte Seitenbreite (sehr große Bildschirme)
+    sideMin: 260,      // Breite der Spalte mit Ergebnis und Feldern
+    gap: 20,           // Abstand zwischen den Spalten
+    chromeWidth: 80,   // Dialog-Rand und Innenabstand links und rechts
+    chromeHeight: 190, // Dialog-Rand, Innenabstand, Titel und Hinweis über der Seite
+  };
+
+  function editorStageWidth(viewWidth, viewHeight, pageWidthMm, pageHeightMm) {
+    const available = Math.max(EDITOR.stageMin, viewWidth - EDITOR.chromeWidth);
+    let byWidth = available;
+    if (available > EDITOR.sideMin * 2) {
+      byWidth = available - EDITOR.sideMin - EDITOR.gap;
+    }
+    const byHeight = Math.max(0, viewHeight - EDITOR.chromeHeight) * pageWidthMm / pageHeightMm;
+    const width = Math.min(byWidth, byHeight, EDITOR.stageMax);
+    return Math.round(Math.max(EDITOR.stageMin, width));
+  }
+
   // "eBay label 123.pdf" -> "eBay label 123_label.pdf"
   function outputFileName(inputName) {
     let base = inputName;
@@ -525,6 +550,7 @@ const LabelCrop = (function () {
     describeOptions: describeOptions,
     describeSelection: describeSelection,
     outputFileName: outputFileName,
+    editorStageWidth: editorStageWidth,
   };
 })();
 
