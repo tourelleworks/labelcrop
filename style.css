@@ -165,7 +165,7 @@ a {
 }
 
 /* Eingerichtet: Die Einstellungszeile steht ganz oben, die Einführung entfällt
-   und die Ablagefläche wird flach. So beginnen die Ergebnisse im sichtbaren Bereich.
+   und die Ablagefläche wird etwas niedriger, bleibt aber ein gut treffbares Ziel.
    Über "order" statt per DOM, weil beim ersten Besuch die Ablagefläche oben bleibt. */
 body.settings-done .settings {
   order: -1;
@@ -176,21 +176,34 @@ body.settings-done .intro {
 }
 
 body.settings-done .dropzone {
-  padding: 1rem 1.25rem;
-}
-
-body.settings-done .dropzone span {
-  display: none;
+  min-height: 11rem;
 }
 
 /* ---------- Ablagefläche ---------- */
 
+/* Groß, weil Ablegen die Hauptaufgabe ist: Beim Ziehen aus dem Explorer soll man
+   die Fläche nicht suchen müssen. Flex zentriert den Inhalt in der festen Höhe. */
 .dropzone {
-  border: 2px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 15rem;
+  border: 3px dashed var(--line);
   text-align: center;
-  padding: 2.25rem 1.25rem;
+  padding: 2rem 1.25rem;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
+}
+
+.dropzone-icon {
+  color: var(--text-muted);
+}
+
+.dropzone:hover .dropzone-icon,
+body.dragging .dropzone-icon {
+  color: var(--night);
 }
 
 .dropzone:hover,
@@ -201,8 +214,27 @@ body.dragging .dropzone {
 
 .dropzone strong {
   display: block;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   color: var(--night);
+}
+
+/* Am Handy wird getippt statt gezogen: genug Fläche, aber nicht den halben Bildschirm. */
+@media (max-width: 40rem) {
+  .dropzone,
+  body.settings-done .dropzone {
+    min-height: 9rem;
+    padding: 1.25rem 1rem;
+    gap: 0.35rem;
+  }
+
+  .dropzone-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dropzone strong {
+    font-size: 1.1rem;
+  }
 }
 
 .dropzone span {
