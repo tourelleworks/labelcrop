@@ -51,8 +51,9 @@
 
     <!-- Einstellungen braucht man einmal, Drucken jeden Tag: Eingerichtet schrumpft
          die Karte auf eine Zeile, damit Ablegen und Ergebnis auf einen Blick passen. -->
-    <section class="card settings">
+    <section class="card settings" aria-labelledby="settings-title">
       <div class="settings-line">
+        <h2 id="settings-title" class="settings-title"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Einstellungen</h2>
         <p id="settings-line-text" class="settings-line-text"></p>
         <button type="button" class="btn" id="settings-toggle" aria-expanded="true" aria-controls="settings-panel">Fertig</button>
       </div>

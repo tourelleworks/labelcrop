@@ -255,6 +255,16 @@ body.dragging .dropzone {
   flex-wrap: wrap;
 }
 
+/* Überschrift, damit man die Karte oben sofort als Einstellungen erkennt (0.12.2);
+   der Text daneben zeigt nur die gewählten Werte. */
+.settings-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  font-size: 1.1rem;
+}
+
 .settings-line-text {
   margin: 0;
   flex: 1 1 14rem;
