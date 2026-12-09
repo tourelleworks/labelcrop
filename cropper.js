@@ -505,6 +505,7 @@ const LabelCrop = (function () {
   // Unter 240 px wird es nie: Kleiner lässt sich der Rahmen nicht mehr greifen (der Dialog scrollt dann).
   const EDITOR = {
     stageMin: 240,     // kleinste Seitenbreite
+    stageBeside: 360,  // kleinste Seitenbreite, bei der Ergebnis und Felder daneben stehen
     stageMax: 1000,    // größte Seitenbreite (sehr große Bildschirme)
     sideMin: 260,      // Breite der Spalte mit Ergebnis und Feldern
     gap: 20,           // Abstand zwischen den Spalten
@@ -515,7 +516,10 @@ const LabelCrop = (function () {
   function editorStageWidth(viewWidth, viewHeight, pageWidthMm, pageHeightMm) {
     const available = Math.max(EDITOR.stageMin, viewWidth - EDITOR.chromeWidth);
     let byWidth = available;
-    if (available > EDITOR.sideMin * 2) {
+    // Ergebnis und Felder stehen neben der Seite, sobald für die Seite daneben noch mindestens
+    // stageBeside bleibt; sonst rutschen sie unter sie und die Seite bekommt die ganze Breite.
+    // Ohne diese Schwelle spränge die Seite knapp über der Grenze auf die Mindestbreite.
+    if (available - EDITOR.sideMin - EDITOR.gap >= EDITOR.stageBeside) {
       byWidth = available - EDITOR.sideMin - EDITOR.gap;
     }
     const byHeight = Math.max(0, viewHeight - EDITOR.chromeHeight) * pageWidthMm / pageHeightMm;

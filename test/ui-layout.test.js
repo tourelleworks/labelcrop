@@ -65,15 +65,47 @@ test("Editor: am Handy so breit wie möglich, nie unter 240 px", function () {
   assert.equal(LabelCrop.editorStageWidth(812, 375, A4W, A4H), 240);
 });
 
-test("Editor rechnet bei Größenänderung neu", function () {
-  const app = source("app.js");
-  assert.match(app, /function layoutCropStage\(\) \{/);
-  assert.match(app, /window\.addEventListener\("resize", function \(\) \{\n    if \(dom\.cropEditor\.open && cropEdit\.entry !== null\) \{ layoutCropStage\(\); \}/);
+test("Editor: kein Sprung auf die Mindestbreite knapp über der Zwei-Spalten-Grenze", function () {
+  // 700 px breit, sehr hoch: daneben blieben nur 340 px, also Felder darunter, Seite 620 px.
+  assert.equal(LabelCrop.editorStageWidth(700, 3000, A4W, A4H), 620);
+  // Ab 360 px Seite daneben.
+  assert.equal(LabelCrop.editorStageWidth(720, 3000, A4W, A4H), 360);
 });
 
-test("Griffe sichtbar 24 px, Trefffläche 44 px", function () {
+test("Editor: Rechenwerte passen zum CSS (Spalte daneben, Abstand, Dialog)", function () {
+  // Spalte mit Ergebnis und Feldern: CSS-Mindestbreite 14rem = 224 px, gerechnet werden 260.
+  assert.match(css, /\.crop-side \{\n  flex: 1 1 15rem;\n  min-width: 14rem;/);
+  assert.match(css, /\.crop-layout \{\n  display: flex;\n  gap: 1\.25rem;/);
+  assert.match(css, /max-height: calc\(100dvh - 2rem - env\(safe-area-inset-top\) - env\(safe-area-inset-bottom\)\);/);
+  // Seite + Rand + Abstand + Spalte passen bei den üblichen PC-Größen neben­einander ins Fenster.
+  for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
+    const stage = LabelCrop.editorStageWidth(w, h, A4W, A4H);
+    assert.ok(stage + 2 + 20 + 224 + 74 <= w - 32, w + "×" + h);
+  }
+  // Zahlenfelder dürfen schrumpfen, sonst standen sie bei 320 px seitlich über.
+  assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+});
+
+test("Editor rechnet bei Größenänderung neu, aber nicht beim Tippen", function () {
+  const app = source("app.js");
+  assert.match(app, /function layoutCropStage\(\) \{/);
+  assert.match(app, /window\.addEventListener\("resize", function \(\) \{/);
+  // Bildschirmtastatur: Feld im Editor hat den Fokus → nichts tun.
+  assert.match(app, /dom\.cropEditor\.contains\(focused\) && \(focused\.tagName === "INPUT"/);
+  // Gleiche Breite → nichts neu zeichnen.
+  assert.match(app, /if \(dom\.cropStage\.style\.width === next \+ "px"\) \{ return; \}/);
+});
+
+test("Griffe sichtbar 24 px, Trefffläche 44 px, Ecken obenauf, kleiner Rahmen nur mit Ecken", function () {
   assert.match(css, /\.crop-handle \{\n  position: absolute;\n  width: 24px;\n  height: 24px;/);
   assert.match(css, /\.crop-handle::after \{\n  content: "";\n  position: absolute;\n  inset: -12px;/);
+  const html = source("index.html");
+  assert.ok(html.indexOf('data-handle="w"') < html.indexOf('data-handle="nw"'), "Ecken nach den Kanten");
+  assert.match(source("app.js"), /dom\.cropRect\.classList\.toggle\("small", Math\.min\(width, height\) \* k < CROP_SMALL_RECT_PX\);/);
+  assert.match(css, /\.crop-rect\.small \.crop-handle::after \{\n  inset: -6px;/);
+  // Abdunkeln in eigener beschnittener Ebene, die Bühne schneidet Griffe am Rand nicht ab.
+  assert.match(css, /\.crop-shade \{\n  position: absolute;\n  inset: 0;\n  overflow: hidden;/);
+  assert.doesNotMatch(css, /\.crop-stage \{[^}]*overflow: hidden/);
 });
 
 test("Notch: viewport-fit und Abstände", function () {
@@ -87,6 +119,11 @@ test("PC ab 64rem: Ablage links, Einstellungen rechts, Liste breit darunter", fu
   const desk = block("@media (min-width: 64rem) {");
   assert.match(desk.body, /--max-width: 80rem;/);
   assert.match(desk.body, /"drop settings"/);
+  // Meldungen direkt unter der Ablage, nicht erst unter langen Einstellungen.
+  assert.match(desk.body, /"message settings"/);
+  // Leere Zeilen (Einführung, Meldung) dürfen keinen Platz bekommen.
+  assert.match(desk.body, /align-content: start;/);
+  assert.match(desk.body, /row-gap: 0;/);
   assert.match(desk.body, /"results results"/);
   assert.match(desk.body, /\.dropzone \{ grid-area: drop; \}/);
   assert.match(desk.body, /\.settings \{ grid-area: settings; \}/);

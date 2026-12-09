@@ -445,8 +445,9 @@ body.dragging .dropzone {
   border: none;
   border-radius: 0.6rem;
   padding: 0;
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 2rem);
+  /* Abstand auch zu Notch und Home-Leiste (viewport-fit=cover), vor allem am Handy quer. */
+  max-width: calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   box-shadow: 0 12px 40px rgba(15, 27, 51, 0.25);
   color: var(--text);
 }
@@ -520,7 +521,6 @@ body.dragging .dropzone {
 .crop-stage {
   position: relative;
   align-self: center;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0.3rem;
   background: var(--surface);
@@ -533,12 +533,26 @@ body.dragging .dropzone {
   display: block;
 }
 
-/* Außerhalb des Rahmens abdunkeln: ein riesiger Schatten, vom Bühnenrand abgeschnitten. */
+/* Außerhalb des Rahmens abdunkeln: ein riesiger Schatten um ein Loch in Rahmengröße, von der
+   eigenen Ebene auf die Seite beschnitten. Die Bühne selbst schneidet nichts ab, damit Griffe
+   am Seitenrand ganz sichtbar und ganz greifbar bleiben. */
+.crop-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.crop-hole {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgba(15, 27, 51, 0.45);
+}
+
 .crop-rect {
   position: absolute;
   box-sizing: border-box;
   border: 2px dashed var(--night);
-  box-shadow: 0 0 0 9999px rgba(15, 27, 51, 0.45);
   cursor: move;
 }
 
@@ -568,6 +582,16 @@ body.dragging .dropzone {
 .crop-handle[data-handle="s"] { left: 50%; bottom: -13px; margin-left: -12px; cursor: ns-resize; }
 .crop-handle[data-handle="e"] { right: -13px; top: 50%; margin-top: -12px; cursor: ew-resize; }
 .crop-handle[data-handle="w"] { left: -13px; top: 50%; margin-top: -12px; cursor: ew-resize; }
+/* Kleiner Rahmen (setzt app.js): nur die Ecken, mit knapperer Trefffläche, damit die Mitte zum Verschieben frei bleibt. */
+.crop-rect.small .crop-handle[data-handle="n"],
+.crop-rect.small .crop-handle[data-handle="e"],
+.crop-rect.small .crop-handle[data-handle="s"],
+.crop-rect.small .crop-handle[data-handle="w"] {
+  display: none;
+}
+.crop-rect.small .crop-handle::after {
+  inset: -6px;
+}
 
 .crop-fields {
   display: grid;
@@ -896,7 +920,7 @@ body.dragging .dropzone {
     grid-template-areas:
       "intro intro"
       "drop settings"
-      "message message"
+      "message settings"
       "results results"
       "hints hints";
     align-items: start;
@@ -910,6 +934,15 @@ body.dragging .dropzone {
   }
   .content > :last-child {
     margin-bottom: 0;
+  }
+  /* Ohne Labels ist die Liste leer; sonst stünde ihr Abstand doppelt über der Hilfe. */
+  .results:not(:has(.result)) {
+    margin-bottom: 0;
+  }
+  /* Fließtext bleibt lesbar schmal, auch wenn die Karte breit ist. */
+  .intro p,
+  .hints ul {
+    max-width: 70ch;
   }
   .intro { grid-area: intro; }
   .dropzone { grid-area: drop; }
@@ -939,12 +972,13 @@ body.dragging .dropzone {
   }
   /* In der Hilfe-Karte wächst nur die Zeile zum Antippen; die Karte selbst bleibt gleich hoch. */
   .hints summary {
-    padding: 10px 0;
-    margin: -10px 0;
+    padding: 11px 0;
+    margin: -11px 0;
   }
+  /* Der Text läuft am Handy über zwei, drei Zeilen: Das Kästchen bleibt bei der ersten Zeile. */
   .field-check {
     min-height: 44px;
-    align-items: center;
+    padding-top: 10px;
   }
   .field-check input {
     margin: 0;

@@ -26,6 +26,7 @@ const PRINT_FRAME_LIFETIME_MS = 120000;      // so lange bleibt der unsichtbare 
 const PRINT_DPI = 600;                        // Rasterauflösung für den Druck (Etikettendrucker haben 203–300 dpi)
 const PRINT_MAX_PX = 4200;                    // Obergrenze je Seite, damit große Formate nicht zu viel Speicher brauchen
 const CROP_MIN_MM = 5;                        // kleinster Ausschnitt im Editor
+const CROP_SMALL_RECT_PX = 72;                // darunter (Breite oder Höhe) zeigt der Rahmen nur die Eckgriffe
 const CROP_HIRES_PX_PER_MM = 6;               // Seite einmal fein rendern; Editor und Live-Ergebnis zeichnen daraus
 const CROP_HIRES_MAX_PX = 4000;               // Obergrenze der feinen Seite (Speicher)
 const CROP_PREVIEW_MAX_PX = 300;              // Kantenlänge des Live-Ergebnisses im Editor (CSS-Pixel)
@@ -94,6 +95,7 @@ const dom = {
   cropStage: byId("crop-stage"),
   cropCanvas: byId("crop-canvas"),
   cropRect: byId("crop-rect"),
+  cropHole: byId("crop-hole"),
   cropPreview: byId("crop-preview-canvas"),
   cropX: byId("crop-x"),
   cropY: byId("crop-y"),
@@ -708,6 +710,13 @@ function setCropRect(rect) {
   dom.cropRect.style.top = (y * k) + "px";
   dom.cropRect.style.width = (width * k) + "px";
   dom.cropRect.style.height = (height * k) + "px";
+  dom.cropHole.style.left = dom.cropRect.style.left;
+  dom.cropHole.style.top = dom.cropRect.style.top;
+  dom.cropHole.style.width = dom.cropRect.style.width;
+  dom.cropHole.style.height = dom.cropRect.style.height;
+  // Kleiner Rahmen: Die Treffflächen der Griffe deckten ihn ganz zu, er ließe sich nicht mehr
+  // verschieben. Dann nur die Ecken, mit knapperer Trefffläche (style.css, .crop-rect.small).
+  dom.cropRect.classList.toggle("small", Math.min(width, height) * k < CROP_SMALL_RECT_PX);
   setFieldUnlessFocused(dom.cropX, x.toFixed(1));
   setFieldUnlessFocused(dom.cropY, y.toFixed(1));
   setFieldUnlessFocused(dom.cropW, width.toFixed(1));
@@ -1621,8 +1630,16 @@ function bindEvents() {
 
   // Ausschnitt-Editor
   // Offener Editor rechnet bei jeder Größenänderung neu, sonst passte die Seite nach dem Drehen nicht mehr.
+  // Nicht während ein Feld im Editor den Fokus hat: Dann ist es die Bildschirmtastatur, die das Fenster
+  // verkleinert, und die Seite spränge beim Tippen der Millimeter klein und wieder groß.
   window.addEventListener("resize", function () {
-    if (dom.cropEditor.open && cropEdit.entry !== null) { layoutCropStage(); }
+    if (!dom.cropEditor.open || cropEdit.entry === null) { return; }
+    const focused = document.activeElement;
+    if (focused !== null && dom.cropEditor.contains(focused) && (focused.tagName === "INPUT" || focused.tagName === "SELECT")) { return; }
+    // Gleiche Breite (z. B. Adressleiste am Handy ein- und ausgeblendet): nichts neu zeichnen.
+    const next = LabelCrop.editorStageWidth(window.innerWidth, window.innerHeight, cropEdit.pageWidthMm, cropEdit.pageHeightMm);
+    if (dom.cropStage.style.width === next + "px") { return; }
+    layoutCropStage();
   });
   dom.cropStage.addEventListener("pointerdown", onCropPointerDown);
   dom.cropStage.addEventListener("pointermove", onCropPointerMove);
