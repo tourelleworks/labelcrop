@@ -132,21 +132,27 @@ test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
   assert.match(touch.body, /\.btn,\n  \.btn\.link \{\n    min-height: 44px;/);
   assert.match(touch.body, /\.field select,\n  \.field input \{\n    font-size: 16px;\n    min-height: 44px;/);
   assert.match(touch.body, /\.home-link \{[^}]*min-height: 44px;/);
-  assert.match(touch.body, /\.site-header \.twf-link \{\n    min-height: 44px;/);
+  assert.match(touch.body, /\.site-footer \.twf-link,\n  \.footer-nav a \{[^}]*min-height: 44px;/);
 });
 
-test("Fehler melden oben links neben der Website, unten nur die Version mittig", function () {
+test("Fußzeile: Version mittig, rechts Kontakt, Rechtliches, Fehler melden; kein Name", function () {
   const html = source("index.html");
-  assert.match(html, /<div class="header-links">\s*<button type="button" class="twf-link" data-fehler-melden="1">Fehler melden<\/button>\s*<a class="home-link" href="https:\/\/tourelleworks\.de\/">/);
+  const header = html.slice(html.indexOf('<header class="site-header">'), html.indexOf("</header>"));
+  assert.ok(!header.includes("data-fehler-melden"));
   const footer = html.slice(html.indexOf('<footer class="site-footer">'), html.indexOf("</footer>"));
-  assert.ok(!footer.includes("data-fehler-melden"));
-  assert.match(footer, /id="pwa-status"/);
-  assert.match(css, /\.site-footer \.inner \{\n  justify-content: center;/);
+  assert.match(footer, /id="pwa-status"[\s\S]*<nav class="footer-nav"/);
+  assert.match(footer, /href="mailto:kontakt@tourelleworks\.de"/);
+  assert.match(footer, /href="https:\/\/tourelleworks\.de\/impressum\.html">Impressum/);
+  assert.match(footer, /href="https:\/\/tourelleworks\.de\/datenschutz\.html">Datenschutz/);
+  assert.match(footer, /data-fehler-melden="1"/);
+  assert.ok(!/Latour|Aufrufe/.test(html));
+  assert.match(css, /\.site-footer \.inner \{\n  display: grid;\n  grid-template-columns: 1fr auto 1fr;/);
+  assert.match(css, /\.site-footer #pwa-status \{\n  grid-column: 2;/);
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.4";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v17";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.5";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v18";/);
   // Gewünscht: kein Datenschutz-Satz mehr in der Fußzeile.
   assert.ok(!source("index.html").includes("bleiben auf diesem Gerät"));
 });
