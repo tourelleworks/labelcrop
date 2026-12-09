@@ -135,7 +135,7 @@ test("Fingerbedienung 44 px und 16-px-Felder am Dateiende", function () {
   assert.match(touch.body, /\.site-footer \.twf-link,\n  \.footer-nav a \{[^}]*min-height: 44px;/);
 });
 
-test("Fußzeile: Version mittig, rechts Kontakt, Rechtliches, Fehler melden; kein Name", function () {
+test("Fußzeile: links Version und Fehler melden, rechts Kontakt und Rechtliches; kein Name", function () {
   const html = source("index.html");
   const header = html.slice(html.indexOf('<header class="site-header">'), html.indexOf("</header>"));
   assert.ok(!header.includes("data-fehler-melden"));
@@ -146,13 +146,13 @@ test("Fußzeile: Version mittig, rechts Kontakt, Rechtliches, Fehler melden; kei
   assert.match(footer, /href="https:\/\/tourelleworks\.de\/datenschutz\.html">Datenschutz/);
   assert.match(footer, /data-fehler-melden="1"/);
   assert.ok(!/Latour|Aufrufe/.test(html));
-  assert.match(css, /\.site-footer \.inner \{\n  display: grid;\n  grid-template-columns: 1fr auto 1fr;/);
-  assert.match(css, /\.site-footer #pwa-status \{\n  grid-column: 2;/);
+  assert.match(footer, /<div class="footer-app">\s*<span id="pwa-status">[^<]*<\/span>\s*<button type="button" class="twf-link" data-fehler-melden="1">Fehler melden<\/button>\s*<\/div>\s*<nav class="footer-nav"/);
+  assert.ok(!css.includes("grid-template-columns: 1fr auto 1fr"));
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0\.12\.5";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v18";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0.12.6";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v19";/);
   // Gewünscht: kein Datenschutz-Satz mehr in der Fußzeile.
   assert.ok(!source("index.html").includes("bleiben auf diesem Gerät"));
 });
