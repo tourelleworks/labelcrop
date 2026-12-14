@@ -14,6 +14,9 @@
   const imageSide = 1600;
   const imageLimit = 1400 * 1024;
   let dialog = null;
+  // So lange bleibt der Dank nach dem Senden stehen, bevor sich das Fenster schließt (Millisekunden).
+  const closeDelay = 1500;
+  let closeTimer = 0;
 
   function element(tag, attributes, children) {
     const node = document.createElement(tag);
@@ -105,8 +108,11 @@
         form.reset();
         tech.checked = true;
         say("Danke! Die Meldung ist angekommen.", false);
-        send.disabled = false;
         cancel.textContent = "Schließen";
+        // Nach dem Senden schließt sich das Fenster von selbst (Wunsch vom 2026-12-12; vorher blieb es
+        // offen, bis man „Schließen“ tippte). Der Dank bleibt kurz stehen, damit man sieht, dass die
+        // Meldung angekommen ist. „Senden“ bleibt so lange gesperrt, sonst ginge ein Doppeltipp ins Leere.
+        closeTimer = setTimeout(() => box.close(), closeDelay);
       } catch (error) {
         send.disabled = false;
         let message = error.message;
@@ -123,6 +129,10 @@
     }
 
     box.addEventListener("close", () => {
+      // Auch wenn jemand vor Ablauf selbst schließt: Uhr anhalten, sonst ginge ein gleich wieder
+      // geöffnetes Fenster von allein zu.
+      clearTimeout(closeTimer);
+      send.disabled = false;
       say("", false);
       cancel.textContent = "Abbrechen";
     });

@@ -151,8 +151,8 @@ test("Fußzeile: links Version und Fehler melden, rechts Kontakt und Rechtliches
 });
 
 test("Version und Cache hochgezählt", function () {
-  assert.match(source("app.js"), /const APP_VERSION = "0.12.6";/);
-  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v19";/);
+  assert.match(source("app.js"), /const APP_VERSION = "0.12.7";/);
+  assert.match(source("service-worker.js"), /const CACHE_VERSION = "labelcrop-v20";/);
   // Gewünscht: kein Datenschutz-Satz mehr in der Fußzeile.
   assert.ok(!source("index.html").includes("bleiben auf diesem Gerät"));
 });
